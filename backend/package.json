@@ -1,0 +1,12 @@
+{
+  "name": "criciq-backend-launcher",
+  "version": "1.0.0",
+  "description": "Launcher for the unified CricIQ application",
+  "type": "module",
+  "scripts": {
+    "start": "npm --prefix ../criciq start",
+    "dev": "npm --prefix ../criciq run dev",
+    "postinstall": "npm ci --prefix ../criciq"
+  },
+  "private": true
+}

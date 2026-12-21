@@ -1,0 +1,19 @@
+{
+  "name": "criciq-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "setup": "npm ci --prefix criciq",
+    "dev": "npm --prefix criciq run dev",
+    "build": "npm --prefix criciq run build",
+    "lint": "npm --prefix criciq run lint",
+    "test": "npm --prefix criciq test",
+    "test:e2e": "npm --prefix criciq run test:e2e",
+    "start": "npm --prefix criciq start",
+    "preview": "npm --prefix criciq start",
+    "dev:history": "npm --prefix criciq run dev:history",
+    "postinstall": "npm ci --prefix criciq"
+  },
+  "description": "Launcher for the unified CricIQ application"
+}

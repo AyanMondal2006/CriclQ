@@ -1,0 +1,31 @@
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - cricket-data:/data/db
+    networks:
+      - private
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATA_MODE: production
+      MONGODB_URI: mongodb://mongo:27017
+      PORT: 4300
+    ports:
+      - "127.0.0.1:4300:4300"
+    networks:
+      - private
+      - public
+volumes:
+  cricket-data:
+networks:
+  private:
+    internal: true
+  public:
+

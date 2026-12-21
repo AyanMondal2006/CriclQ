@@ -1,0 +1,15 @@
+# Repository audit and migration plan
+
+Both source trees are preserved. CricPulse in D:/project is an ESM Express 4 and Vite 8 / React 19 app. CricStats in D:/crickinfo uses CommonJS Express services and a React 19 client with component-state navigation. Their client chart packages target different Recharts majors. The original CricPulse production build succeeded with a 1,058 kB JS entry and 78 lint errors.
+
+| Area | Existing behaviour | Implementation decision |
+|---|---|---|
+| Navigation | CricPulse has shareable React Router URLs, a drawer, four languages and theme storage. CricStats swaps pages using local state. | Retain router navigation, translations and theme choice. Scope search and filters to backend records. |
+| Match state | Both servers simulate globally. CricPulse also simulates on the client, computes remaining deliveries using decimal overs and serves sample scores on failures. | Store a versioned snapshot per match. Count legal balls. Publish committed changes to the match room. Use a bounded synthetic replay only in demo mode. |
+| Players and comparison | CricStats stores general batting / bowling totals with defaults. CricPulse stores nested per-format totals and uses arbitrary radar scales. Both contain unverified data. | Use delivery-derived stats from identified matches, explicit denominators, filters and sample sizes. Never import guessed totals as verified history. |
+| Auth and admin | CricStats has registration, favourites and watchlists but memory fallbacks and a fallback signing key. CricPulse has hardcoded admin access, an admin default in the schema and local-only admin UI operations. | Migrate the features into DB-backed sessions, user-owned items and audited editorial writes. Bootstrap admins through an operator command. |
+| Fan experience | Both contain fantasy heuristics. CricPulse exposes quiz answers, scores locally and packages illustrative news, schedules and rankings. | Match-specific eligible pool and constraints, server-scored attempts, attributed articles and explicit empty states. |
+| Ingestion | CricPulse imports client mockData on the server and attempts to scrape a scoreboard. Neither tracks coverage. | Use Cricsheet JSON and an authorized server-side CricketData adapter. Publish immutable delivery revisions with a final snapshot switch. |
+| Layout and performance | Mobile navigation is duplicated between components. Eager charts and pages share one bundle. | Use one responsive navigation, lazy routes, cached API queries and keyboard-accessible controls. |
+
+Build in a separate directory and separate MongoDB databases. Implement repository schemas and API first, then ingestion and statistical tests, browser workflows, production configuration and integration verification. Keep old records and account collections intact. Explicit historical imports and verified editorial metadata enter production. Do not automatically promote old admins, merge identities by display name, import legacy passwords or interpret unspecified totals as format-specific records.

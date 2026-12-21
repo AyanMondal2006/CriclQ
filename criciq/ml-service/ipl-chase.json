@@ -1,0 +1,188 @@
+{
+  "name": "IPL chase probability",
+  "version": "ipl-logistic-2026-05-31",
+  "population": "Completed men's IPL 20-over chases with an unadjusted target",
+  "source": "Cricsheet IPL JSON, ODC-By 1.0",
+  "archive_sha256": "46ff2f5e41147510a55502e52ea8761b216a319974cad907d6ff2d8c2d4be495",
+  "features": [
+    "runsNeeded",
+    "ballsRemaining",
+    "wicketsRemaining",
+    "requiredRate",
+    "target"
+  ],
+  "means": [
+    91.34921568032895,
+    63.067541158594935,
+    7.606170551139043,
+    9.68703942808159,
+    163.83470105510384
+  ],
+  "scales": [
+    48.15958338778216,
+    31.75461196132089,
+    2.0636083626561637,
+    6.132160462885348,
+    29.699149806628657
+  ],
+  "coefficients": [
+    -1.8410705251163924,
+    0.6245005071631597,
+    1.0232433321700942,
+    -1.9620892531023215,
+    0.36453784380070114
+  ],
+  "intercept": 0.1638046367346173,
+  "bounds": [
+    [
+      1.0,
+      3.0,
+      1.0,
+      0.07692307692307693,
+      68.0
+    ],
+    [
+      255.0,
+      114.0,
+      10.0,
+      136.0,
+      264.0
+    ]
+  ],
+  "splits": [
+    {
+      "matches": 853,
+      "from": "2008-04-18",
+      "to": "2022-04-11"
+    },
+    {
+      "matches": 168,
+      "from": "2022-04-12",
+      "to": "2024-04-27"
+    },
+    {
+      "matches": 164,
+      "from": "2024-04-28",
+      "to": "2026-05-31"
+    }
+  ],
+  "metrics": {
+    "validation": {
+      "brier": 0.1479055843599334,
+      "log_loss": 0.4499138905098024,
+      "calibration": [
+        {
+          "mean_estimate": 0.03864460963088708,
+          "observed": 0.05491809799552175,
+          "states": 646
+        },
+        {
+          "mean_estimate": 0.14921045113336875,
+          "observed": 0.2282436120726883,
+          "states": 390
+        },
+        {
+          "mean_estimate": 0.24816112860918238,
+          "observed": 0.2853801648624109,
+          "states": 306
+        },
+        {
+          "mean_estimate": 0.3482198130065782,
+          "observed": 0.3651196086764825,
+          "states": 214
+        },
+        {
+          "mean_estimate": 0.45051954334869876,
+          "observed": 0.4504840616031608,
+          "states": 228
+        },
+        {
+          "mean_estimate": 0.5512821413627473,
+          "observed": 0.5398695310424773,
+          "states": 221
+        },
+        {
+          "mean_estimate": 0.6544156297142534,
+          "observed": 0.6702489164168337,
+          "states": 208
+        },
+        {
+          "mean_estimate": 0.7511812371738841,
+          "observed": 0.7413644804288,
+          "states": 237
+        },
+        {
+          "mean_estimate": 0.8503835242771702,
+          "observed": 0.8478352781408759,
+          "states": 228
+        },
+        {
+          "mean_estimate": 0.9580032262250242,
+          "observed": 0.9702848643061811,
+          "states": 363
+        }
+      ],
+      "baseline_brier": 0.2572941452267437,
+      "baseline_log_loss": 0.7078129265365309
+    },
+    "test": {
+      "brier": 0.12069514440994925,
+      "log_loss": 0.37510782111539676,
+      "calibration": [
+        {
+          "mean_estimate": 0.03814285062700542,
+          "observed": 0.05090838769303698,
+          "states": 658
+        },
+        {
+          "mean_estimate": 0.14816086769142434,
+          "observed": 0.16581384556579923,
+          "states": 302
+        },
+        {
+          "mean_estimate": 0.24782047119504702,
+          "observed": 0.3739043235827857,
+          "states": 213
+        },
+        {
+          "mean_estimate": 0.34837332640091473,
+          "observed": 0.5569064191512596,
+          "states": 205
+        },
+        {
+          "mean_estimate": 0.44638719118795367,
+          "observed": 0.6249647486549805,
+          "states": 203
+        },
+        {
+          "mean_estimate": 0.5473748559135994,
+          "observed": 0.7791553702067561,
+          "states": 191
+        },
+        {
+          "mean_estimate": 0.6483211141332726,
+          "observed": 0.8384001637036275,
+          "states": 173
+        },
+        {
+          "mean_estimate": 0.7523863287931792,
+          "observed": 0.9062614068069589,
+          "states": 192
+        },
+        {
+          "mean_estimate": 0.8533311088414302,
+          "observed": 0.9303218689624815,
+          "states": 266
+        },
+        {
+          "mean_estimate": 0.9567163532613469,
+          "observed": 0.9835857568664705,
+          "states": 472
+        }
+      ],
+      "baseline_brier": 0.2456055364632486,
+      "baseline_log_loss": 0.6843341531977014
+    }
+  },
+  "active": true
+}
