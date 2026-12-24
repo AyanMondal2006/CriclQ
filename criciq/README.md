@@ -17,7 +17,9 @@ For **real historical cricket**, stop demo mode and run `npm run dev:history` fr
 ## Workflows
 
 - Open the match centre to browse fixtures, live matches and results. Match pages show available innings, scorecards, deliveries, partnerships, wickets and charts. Export batting figures as CSV or save a scorecard PNG.
-- Use the player explorer or global search to open shareable profiles. Select a format for recent innings, career charts, performance splits, a form index and role-specific player similarity.
+- Switch between player cards and a sortable table in **Player explorer**. Team and role narrow the roster. The format selection controls the totals. Figures cover recorded contributions in imported matches, so they can differ from official career totals.
+- Select the camera on a card or **Add photo** on a profile. Preview a JPG, PNG or WebP file up to 5 MB and 25 megapixels. The app stores a 400-pixel square in MongoDB. Personal photos appear only for their owner. Editors and admins can choose **Shared photo** for everyone else. **Edit photo** lets you replace or remove an upload.
+- Use **Statistics** for format comparisons, **Matches** for a filterable innings log with scorecard links and CSV export, and **Analysis** for performance splits, cumulative runs and similar players.
 - Compare up to four players. Filter by format, competition, opposition, venue, dates or recent batting innings. Export chart PNGs, CSV or use the browser's print-to-PDF function. Save the comparison or an analytics report to your account.
 - Inspect a batter–bowler matchup, compare team results, view tournament fixtures and browse calculated performance leaderboards.
 - Use **Match predictions** to evaluate an IPL chase or an eligible batter's next innings. The screen reports model scope and test errors. The statistical analyst answers supported questions from stored match data.

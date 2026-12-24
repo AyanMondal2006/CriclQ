@@ -29,7 +29,7 @@ export async function activeLines(query = {}, ids = []) {
         localField: 'match',
         foreignField: '_id',
         as: 'record',
-        pipeline: [{ $project: { revision: 1 } }],
+        pipeline: [{ $project: { revision: 1, key: 1 } }],
       },
     },
     {
@@ -39,6 +39,7 @@ export async function activeLines(query = {}, ids = []) {
         },
       },
     },
+    { $set: { matchKey: { $arrayElemAt: ['$record.key', 0] } } },
     { $project: { record: 0 } },
     { $sort: { date: 1, match: 1, innings: 1 } },
   ])
@@ -61,6 +62,8 @@ export function summarize(rows, query = {}) {
       key,
       stats: aggregate(history),
       history: history.map((r) => ({
+        matchKey: r.matchKey,
+        competition: r.competition,
         date: r.date,
         team: r.team,
         opposition: r.opposition,

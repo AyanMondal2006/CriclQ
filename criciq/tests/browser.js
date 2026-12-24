@@ -56,6 +56,52 @@ try {
   await button('Create account').click()
   await page.getByRole('heading', { name: 'Player explorer' }).waitFor()
   assert.ok(page.url().includes('/players?format=ODI'))
+  await page.locator('.roster-card').first().waitFor()
+  await page.screenshot({ path: 'test-results/explorer.png' })
+  await page.getByLabel('Sort by').selectOption('wickets')
+  await button('Table').click()
+  await page.locator('.roster-name').first().waitFor()
+  await page.getByPlaceholder('Search players').fill('Arjun')
+  await page
+    .locator('.roster-results[aria-busy="false"] .roster-name')
+    .getByText('Arjun Mehta')
+    .click()
+  await page.getByRole('heading', { name: 'Arjun Mehta' }).waitFor()
+  await page.screenshot({ path: 'test-results/profile.png' })
+  await button('Add photo').click()
+  await page
+    .locator('.photo-editor input')
+    .setInputFiles('client/public/ground.jpg')
+  await button('Save photo').click()
+  await page.locator('.banner-portrait img').waitFor()
+  await page.reload()
+  await page.waitForFunction(
+    () => document.querySelector('.banner-portrait img')?.naturalWidth === 400,
+  )
+  await page.getByRole('link', { name: 'Player explorer', exact: true }).click()
+  await page.locator('.roster-name img').waitFor()
+  await button('Cards').click()
+  await button('Edit photo for Arjun Mehta').click()
+  await button('Remove photo').click()
+  await button('Add photo for Arjun Mehta').waitFor()
+  await page.locator('.roster-card a').first().click()
+  await button('Statistics').click()
+  await page.getByRole('heading', { name: 'Batting', exact: true }).waitFor()
+  await button('Analysis').click()
+  await page.getByRole('heading', { name: 'Performance splits' }).waitFor()
+  await button('Matches').click()
+  await page.locator('main a[href^="/matches/"]').first().click()
+  await button('Scorecard').waitFor()
+  await goto('/players/demo-ishan-rao?format=ODI')
+  await button('Bowling').click()
+  await page.getByRole('heading', { name: 'Bowling returns' }).waitFor()
+  await button('Batting').click()
+  await page.getByRole('heading', { name: 'Run breakdown' }).waitFor()
+  await page.getByRole('link', { name: 'Compare', exact: true }).click()
+  assert.equal(
+    await page.getByLabel('Player 1', { exact: true }).inputValue(),
+    'demo-ishan-rao',
+  )
   assert.equal(await button('Account').innerText(), 'JR')
   await goto('/')
   await page.getByText('Demo workspace').waitFor()
@@ -100,9 +146,14 @@ try {
   await button('Sign out').click()
   await page.getByRole('link', { name: 'Sign in', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill(email)
-  await page
-    .getByLabel('Password', { exact: true })
-    .fill('a-demo-journey-password')
+  const password = page.getByLabel('Password', { exact: true })
+  await password.fill('a-demo-journey-password')
+  assert.equal(await password.getAttribute('type'), 'password')
+  await button('Show password').click()
+  assert.equal(await password.getAttribute('type'), 'text')
+  assert.equal(await password.inputValue(), 'a-demo-journey-password')
+  await button('Hide password').click()
+  assert.equal(await password.getAttribute('type'), 'password')
   await button('Sign in').click()
   await page.getByRole('heading', { name: 'Match dashboard' }).waitFor()
   const photo = 'https://lh3.googleusercontent.com/test-display-photo'
@@ -159,6 +210,33 @@ try {
   await page.getByLabel('Theme', { exact: true }).selectOption('dark')
   for (const width of [768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 })
+    await goto('/players')
+    await page.locator('.roster-card').first().waitFor()
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      'Player explorer overflow at ' + width,
+    )
+    await page.locator('.roster-card a').first().click()
+    await page.locator('.record-totals').waitFor()
+    if (width === 390)
+      await page.screenshot({
+        path: 'test-results/profile-mobile.png',
+        fullPage: true,
+      })
+    for (const tab of ['Overview', 'Statistics', 'Matches', 'Analysis']) {
+      await button(tab).click()
+      await page
+        .getByRole('button', { name: tab, pressed: true, exact: true })
+        .waitFor()
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        'Player ' + tab + ' overflow at ' + width,
+      )
+    }
     await goto('/')
     await page.getByText('Demo workspace').waitFor()
     await button('Open navigation').click()
@@ -207,7 +285,7 @@ try {
     .waitFor()
   await page.unroute('**/api/v1/players?*')
   await button('Retry').click()
-  await page.locator('.player-card').first().waitFor()
+  await page.locator('.roster-card').first().waitFor()
   await goto('/predictions')
   await button('Estimate chase probability').click()
   await page

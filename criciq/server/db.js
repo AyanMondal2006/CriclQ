@@ -46,6 +46,15 @@ export const Player = model(
   },
   [[{ name: 1 }, {}]],
 )
+export const PlayerPhoto = model(
+  'PlayerPhoto',
+  {
+    player: { type: String, required: true },
+    owner: { type: S.Types.ObjectId, ref: 'User', default: null },
+    image: { type: Buffer, required: true, select: false },
+  },
+  [[{ player: 1, owner: 1 }, { unique: true }]],
+)
 export const Match = model(
   'Match',
   {

@@ -42,11 +42,18 @@
     },
     "/api/v1/players": {
       "get": {
-        "summary": "GET /api/v1/players",
+        "summary": "Find players and optionally include recorded figures and photo URLs",
         "tags": [
           "players"
         ],
         "parameters": [
+          { "in": "query", "name": "team", "schema": { "type": "string" } },
+          { "in": "query", "name": "role", "schema": { "type": "string" } },
+          { "in": "query", "name": "include", "schema": { "type": "string", "enum": ["stats"] } },
+          {
+            "in": "query", "name": "sort",
+            "schema": { "type": "string", "enum": ["name", "runs", "wickets", "highest", "sixes", "matches"] }
+          },
           {
             "in": "query",
             "name": "page",
@@ -105,11 +112,16 @@
     },
     "/api/v1/players/{key}": {
       "get": {
-        "summary": "GET /api/v1/players/{key}",
+        "summary": "Player profile with format summaries and scorecard keys for recorded innings",
         "tags": [
           "players"
         ],
         "parameters": [
+          {
+            "in": "query", "name": "format",
+            "description": "Use all to combine formats or omit to use the first registered format.",
+            "schema": { "type": "string" }
+          },
           {
             "name": "key",
             "in": "path",
@@ -143,6 +155,60 @@
           "503": {
             "description": "Database or integration unavailable"
           }
+        }
+      }
+    },
+    "/api/v1/players/{key}/photo": {
+      "parameters": [
+        { "name": "key", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "scope", "in": "query", "schema": { "type": "string", "enum": ["personal", "shared"], "default": "personal" } }
+      ],
+      "put": {
+        "summary": "Set a personal portrait or publish one as an editor or administrator",
+        "tags": ["players"],
+        "security": [{ "session": [] }],
+        "requestBody": {
+          "required": true,
+          "description": "A still image up to 5 MiB and 25 megapixels. Send the raw file.",
+          "content": {
+            "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+            "image/png": { "schema": { "type": "string", "format": "binary" } },
+            "image/webp": { "schema": { "type": "string", "format": "binary" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Photo saved" },
+          "400": { "description": "Invalid image or scope" },
+          "403": { "description": "Insufficient permissions" },
+          "413": { "description": "File too large" }
+        }
+      },
+      "delete": {
+        "summary": "Remove a photo for the specified scope",
+        "tags": ["players"],
+        "security": [{ "session": [] }],
+        "responses": {
+          "200": { "description": "Photo removed" },
+          "403": { "description": "Insufficient permissions" },
+          "404": { "description": "Photo not found" }
+        }
+      }
+    },
+    "/api/v1/players/{key}/photo/{id}": {
+      "get": {
+        "summary": "Get a shared portrait or the signed-in user's private portrait",
+        "tags": ["players"],
+        "security": [{ "session": [] }],
+        "parameters": [
+          { "name": "key", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "400 by 400 pixel image",
+            "content": { "image/webp": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "404": { "description": "Photo unavailable" }
         }
       }
     },

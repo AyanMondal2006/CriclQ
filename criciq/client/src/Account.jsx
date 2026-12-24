@@ -1,9 +1,40 @@
 import Editorial from './Editorial'
 import { useEffect, useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useSearchParams, Link } from 'react-router-dom'
 import GoogleButton from './GoogleButton'
 import { api, useData, cache, useMe, message } from './api'
 import { Load, PageTitle, Section, Empty, Select, Table } from './ui'
+
+function PasswordField({ login }) {
+  const [visible, setVisible] = useState(false)
+  const action = visible ? 'Hide password' : 'Show password'
+  const Icon = visible ? EyeOff : Eye
+  return (
+    <div className="password-field">
+      <label>
+        Password
+        <input
+          name="password"
+          type={visible ? 'text' : 'password'}
+          autoComplete={login ? 'current-password' : 'new-password'}
+          required
+          minLength={login ? 1 : 10}
+          maxLength={72}
+        />
+      </label>
+      <button
+        type="button"
+        aria-label={action}
+        title={action}
+        onClick={() => setVisible((value) => !value)}
+      >
+        <Icon size={18} aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
 export function Account() {
   const me = useMe(),
     [query] = useSearchParams(),
@@ -118,21 +149,7 @@ export function Account() {
             <input name="email" type="email" autoComplete="email" required />
           </label>
         )}
-        {mode !== 'forgot-password' && (
-          <label>
-            Password
-            <input
-              name="password"
-              type="password"
-              autoComplete={
-                mode === 'login' ? 'current-password' : 'new-password'
-              }
-              required
-              minLength={mode === 'login' ? 1 : 10}
-              maxLength={72}
-            />
-          </label>
-        )}
+        {mode !== 'forgot-password' && <PasswordField login={mode === 'login'} />}
         <button className="primary" disabled={busy}>
           {mode === 'register'
             ? 'Create account'

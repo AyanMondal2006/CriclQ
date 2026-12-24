@@ -1,16 +1,20 @@
 import { lazy, Suspense, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useData, params, useDelay, shown, api, message } from './api'
 import { Section, PageTitle, Empty, Load, Table, Select, Save } from './ui'
 import { Metrics, label } from './Cricket'
 import Chart, { csv } from './Chart'
 const AdvancedChart = lazy(() => import('./AdvancedChart'))
 function PlayerPicker({ label: title, value, onChange, fallback }) {
+  const { state } = useLocation()
   const [s, set] = useState(''),
     q = useData('/players?' + params({ q: useDelay(s), limit: 60 }))
   const opts = (q.data?.data || []).map((p) => [p.key, p.name])
   if (value && !opts.some((o) => o[0] === value))
-    opts.unshift([value, fallback || value])
+    opts.unshift([
+      value,
+      fallback || (state?.player === value && state.name) || value,
+    ])
   return (
     <div className="picker">
       <label>

@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { Section, Select, Table } from './ui'
 import Chart from './Chart'
 export default function ProfileAnalytics({ player }) {
-  const [group, set] = useState('Year'),
-    [size, setSize] = useState('10')
+  const [group, set] = useState('Year')
   const rows = player.history,
     totals = new Map(),
     out = (a, b, f = 1) => (b ? Math.round(((a * f) / b) * 100) / 100 : null)
@@ -60,33 +59,14 @@ export default function ProfileAnalytics({ player }) {
           ])}
         />
       </Section>
-      <Chart
-        title="Career progression"
-        data={timeline}
-        series={['career']}
-        type="area"
-      />
-      <Section title="Recent innings log">
-        <Select
-          label="Sample size"
-          value={size}
-          options={['5', '10', '20']}
-          onChange={setSize}
+      {timeline.length > 0 && (
+        <Chart
+          title="Career progression"
+          data={timeline}
+          series={['career']}
+          type="area"
         />
-        <Table
-          headers={['Date', 'Opposition', 'Runs', 'Balls', 'Result']}
-          rows={bats
-            .slice(-Number(size))
-            .reverse()
-            .map((h) => [
-              h.date,
-              h.opposition,
-              h.runs,
-              h.balls,
-              h.outs ? 'Out' : 'Not out',
-            ])}
-        />
-      </Section>
+      )}
     </>
   )
 }

@@ -57,7 +57,9 @@ http.interceptors.response.use(
   },
 )
 export async function api(url, method = 'GET', data) {
-  const r = await http.request({ url, method, data })
+  const headers =
+    data instanceof File ? { 'Content-Type': data.type } : undefined
+  const r = await http.request({ url, method, data, headers })
   return r.data
 }
 export function useData(url, options = {}) {

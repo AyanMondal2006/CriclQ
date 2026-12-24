@@ -52,13 +52,14 @@ import Welcome, { AccountFrame } from './Welcome'
 import AccountAvatar from './AccountAvatar'
 const part = (fn, name) => lazy(() => fn().then((m) => ({ default: m[name] })))
 const cricket = () => import('./Cricket'),
+  players = () => import('./Players'),
   intel = () => import('./Intel'),
   account = () => import('./Account')
 const NewsDesk = lazy(() => import('./NewsDesk'))
 const Predictions = lazy(() => import('./Predictions'))
 const Home = lazy(() => import('./Home')),
-  Players = part(cricket, 'Players'),
-  Profile = part(cricket, 'Profile'),
+  Players = part(players, 'Players'),
+  Profile = part(players, 'Profile'),
   Matches = part(cricket, 'Matches'),
   Match = part(cricket, 'MatchDetail'),
   Directory = part(cricket, 'Directory'),

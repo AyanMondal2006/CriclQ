@@ -745,6 +745,31 @@ input::placeholder {
   max-width: 520px;
   width: 100%;
 }
+.password-field {
+  position: relative;
+}
+.password-field input {
+  min-height: 44px;
+  padding-right: 48px;
+}
+.password-field input::-ms-reveal {
+  display: none;
+}
+.password-field button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  outline-offset: -4px;
+}
+.password-field button:hover {
+  color: var(--accent);
+}
 .actions,
 .toolbar {
   justify-content: flex-start;
@@ -777,18 +802,6 @@ th {
   color: var(--muted);
   font-size: 0.76rem;
   font-weight: 600;
-}
-.player-card {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.player-card .row {
-  color: var(--accent);
-  font-size: 0.78rem;
-}
-.player-card .avatar {
-  margin-bottom: 4px;
 }
 .chips a,
 .chips button {
@@ -1012,9 +1025,6 @@ dialog::backdrop {
   }
   .dashboard-grid .cards.two {
     grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
-  }
-  .player-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .filters > label {
     max-width: none;

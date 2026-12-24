@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { attachPhotos, photos } from './player-photos.js'
 import Fuse from 'fuse.js'
 import { CompetitionInfo, TeamInfo, Rankings } from './db.js'
 import { teamStats } from './team-stats.js'
@@ -12,9 +13,10 @@ import {
   formIndex,
   similar,
 } from './analytics.js'
-import { credited, ratio } from './cricket.js'
+import { aggregate, credited, ratio } from './cricket.js'
 import { wrap, send, page, found, fail, literalRegex } from './http.js'
 export const catalog = Router()
+catalog.use('/players', photos)
 const published = { revision: { $exists: true } }
 const listFields =
   'key title teams competition format state venue date result scores.team scores.runs scores.wickets scores.legal scores.innings ballsPerOver source feedUpdatedAt'
@@ -117,13 +119,46 @@ catalog.get(
       if (req.query[param]) q[key] = req.query[param]
     if (req.query.q)
       q.name = { $regex: literalRegex(req.query.q), $options: 'i' }
+    const metrics = ['runs', 'wickets', 'sixes', 'highest', 'matches']
+    const sort = req.query.sort
+    const withStats = req.query.include === 'stats' || metrics.includes(sort)
+    const leaders = withStats
+      ? await ranking(q.formats ? { format: q.formats } : {})
+      : []
+    const stats = new Map(leaders.map((p) => [p.key, p.stats]))
+    let list = Player.find(q)
+      .sort({ name: 1, key: 1 })
+      .skip(skip)
+      .limit(limit)
+      .lean()
+    if (metrics.includes(sort)) {
+      // Rank the full filtered roster, including players without a scored innings.
+      const keys = await Player.find(q)
+        .sort({ name: 1, key: 1 })
+        .select('key')
+        .lean()
+      keys.sort(
+        (a, b) =>
+          (stats.get(b.key)?.[sort] ?? -1) - (stats.get(a.key)?.[sort] ?? -1),
+      )
+      const order = keys.slice(skip, skip + limit).map((p) => p.key)
+      list = Player.find({ key: { $in: order } })
+        .lean()
+        .then((rows) =>
+          rows.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)),
+        )
+    }
     const [data, total, teams, formats, roles] = await Promise.all([
-      Player.find(q).sort({ name: 1, key: 1 }).skip(skip).limit(limit).lean(),
+      list,
       Player.countDocuments(q),
       Player.distinct('teams'),
       Player.distinct('formats'),
       Player.distinct('role'),
     ])
+    if (withStats) {
+      for (const p of data) p.stats = stats.get(p.key) || null
+      await attachPhotos(data, req.user)
+    }
     send(res, data, { total, page: num, limit, teams, formats, roles })
   }),
 )
@@ -134,17 +169,22 @@ catalog.get(
       Player.findOne({ key: req.params.key }).lean(),
       'Player not found',
     )
-    const q = { ...req.query },
-      format = q.format || p.formats[0]
-    if (format) q.format = format
-    const rows = await activeLines(q, [p.key]),
+    const { format = p.formats[0], ...q } = req.query
+    const all = await activeLines(q, [p.key])
+    const combined = format === 'all'
+    const rows = combined ? all : all.filter((r) => r.format === format),
       summary = summarize(rows, q)[0] || { stats: null, history: [] }
-    const peers = await ranking({ format })
+    const peers = await ranking(combined ? {} : { format })
     const form = formIndex(summary.history, peers),
       dna = similar(p.key, peers)
+    await attachPhotos([p], req.user)
     const result = {
       ...p,
       ...summary,
+      byFormat: p.formats.map((name) => {
+        const lines = all.filter((r) => r.format === name)
+        return { format: name, stats: lines.length ? aggregate(lines) : null }
+      }),
       selectedFormat: format,
       form,
       similar: dna,

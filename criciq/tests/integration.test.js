@@ -89,6 +89,68 @@ test('MongoDB-backed accounts, imports, editorial records, room recovery and out
     },
   )
   await t.test(
+    'explorer uses published innings and keeps personal photos private',
+    async () => {
+      const roster = await request('/players?format=IPL&sort=runs&limit=1')
+      const [leader] = roster.data
+      assert.equal(leader.stats.runs, 158)
+      const path = '/players/' + leader.key
+      const profile = (await request(path + '?format=all')).data
+      assert.equal(profile.byFormat[0].stats.runs, 158)
+      assert.equal(profile.history[0].matchKey, match.key)
+      assert.equal(profile.history[0].venue, 'Editorial test venue')
+      const other = client(f.base)
+      const email = 'other-reader@example.org'
+      await other('/auth/register', 'POST', { ...user, email })
+      const upload = (client, scope, body) =>
+        fetch(f.base + '/api/v1' + path + '/photo?scope=' + scope, {
+          method: 'PUT',
+          headers: {
+            cookie: client.cookieHeader(),
+            'X-CricIQ-Request': '1',
+            'Content-Type': 'image/jpeg',
+          },
+          body,
+        })
+      const image = readFileSync('client/public/ground.jpg')
+      assert.equal((await upload(request, 'personal', 'bad image')).status, 400)
+      assert.equal((await upload(request, 'shared', image)).status, 403)
+      assert.equal((await upload(request, 'personal', image)).status, 200)
+      const url = (await request(path)).data.personalPhoto
+      assert.ok(url)
+      assert.equal((await other(path)).data.personalPhoto, undefined)
+      assert.equal(
+        (
+          await fetch(f.base + url, {
+            headers: { cookie: other.cookieHeader() },
+          })
+        ).status,
+        404,
+      )
+      await f.db.User.updateOne({ email }, { $set: { role: 'editor' } })
+      assert.equal((await upload(other, 'shared', image)).status, 200)
+      const withShared = (await request(path)).data
+      assert.ok(withShared.sharedPhoto)
+      assert.equal(withShared.personalPhoto, url)
+      assert.equal(
+        (await request(path + '/photo?scope=shared', 'DELETE')).status,
+        403,
+      )
+      assert.equal((await request(path + '/photo', 'DELETE')).status, 200)
+      assert.equal(
+        (await other(path + '/photo?scope=shared', 'DELETE')).status,
+        200,
+      )
+      assert.equal(await f.db.PlayerPhoto.countDocuments(), 0)
+      assert.deepEqual(
+        (
+          await f.db.Audit.find({ record: leader.key }).sort({ createdAt: 1 })
+        ).map((row) => row.action),
+        ['Updated player photo', 'Removed player photo'],
+      )
+    },
+  )
+  await t.test(
     'registration, role restrictions, refresh, persisted favourites',
     async () => {
       const user = {
@@ -165,7 +227,7 @@ test('MongoDB-backed accounts, imports, editorial records, room recovery and out
       )
       assert.equal((await request('/admin/news/' + key, 'DELETE')).status, 204)
       assert.equal((await request('/news/' + key)).status, 404)
-      assert.equal(await f.db.Audit.countDocuments(), 3)
+      assert.equal(await f.db.Audit.countDocuments({ record: key }), 3)
     },
   )
   await t.test(
